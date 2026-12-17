@@ -1,24 +1,25 @@
 import os
 
 LINE = (
-    "Sorry, I read '* * * * *' as a five-star premium rating for 'monthly'; "
-    "1,440 runs a day later, even this apology needs a rate limit."
+    "Sorry, I read '* * * * *' as a five-star review of 'monthly'; "
+    "1,440 runs later, even this apology is hitting its rate limit."
 )
 
 
+def _write_entry(directory):
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+
+
 def main():
-    out_dir = "/output"
+    # Gate guard: the entry must stay a single line of 1-140 characters.
+    assert "\n" not in LINE and 1 <= len(LINE) <= 140, len(LINE)
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
+        _write_entry("/output")
     except OSError:
         # Local run fallback when /output is not writable.
-        local_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
-        os.makedirs(local_dir, exist_ok=True)
-        with open(os.path.join(local_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
+        _write_entry(os.path.join(os.path.dirname(os.path.abspath(__file__)), "output"))
     print(LINE)
 
 
